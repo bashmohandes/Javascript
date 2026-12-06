@@ -23,9 +23,12 @@ test('CI and container stages use the same immutable multi-platform Node release
     assert.ok(ciNodeMajor);
     assert.ok(containerNodeMajor);
     assert.equal(ciNodeMajor[1], containerNodeMajor[1]);
-    // Keep both libraries on the reviewed patch; 3.5.8-r0 conflicts with this Node base.
-    assert.match(dockerfile, /apk add --no-cache --upgrade libcrypto3=3\.5\.9-r0 libssl3=3\.5\.9-r0/);
     assert.match(dockerfile, /rm -rf \/usr\/local\/lib\/node_modules\/npm \/usr\/local\/lib\/node_modules\/corepack \/opt\/yarn-v\*/);
+});
+
+test('runtime image pins patched Alpine OpenSSL and BusyBox packages', () => {
+    const dockerfile = fs.readFileSync('Dockerfile', 'utf8');
+    assert.match(dockerfile, /apk add --no-cache --upgrade\s+\\\s+libcrypto3=3\.5\.10-r0 libssl3=3\.5\.10-r0\s+\\\s+busybox=1\.37\.0-r32 busybox-binsh=1\.37\.0-r32 ssl_client=1\.37\.0-r32/);
 });
 
 test('container scanning uses an immutable Trivy image and cannot publish on schedule', () => {
